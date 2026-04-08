@@ -1,0 +1,24 @@
+# Dependencies
+**/node_modules
+**/dist
+**/build
+.DS_Store
+
+# Environment / Secret
+**/.env
+**/.env.local
+**/.env.production
+**/prisma/dev.db
+**/prisma/dev.db-journal
+
+# AI/Assistant Cache
+**/.gemini
+**/.antigravity
+
+# Log
+**/npm-debug.log*
+**/yarn-debug.log*
+**/yarn-error.log*
+
+# OS
+Thumbs.db

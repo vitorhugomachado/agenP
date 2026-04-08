@@ -1,0 +1,60 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Psicologo {
+  id        String         @id @default(uuid())
+  nome      String
+  crp       String
+  cpf       String         @unique
+  email_gov String?
+  sessoes   AgendaSessao[]
+  pacientes Paciente[]
+}
+
+model Paciente {
+  id           String         @id @default(uuid())
+  nome         String
+  cpf          String         @unique
+  telefone     String?
+  status_ativo Boolean        @default(true)
+  psicologo_id String
+  sessoes      AgendaSessao[]
+  psicologo    Psicologo      @relation(fields: [psicologo_id], references: [id])
+  prontuarios  Prontuario[]
+}
+
+model Prontuario {
+  id          String   @id @default(uuid())
+  data        DateTime
+  texto       String
+  paciente_id String
+  paciente    Paciente @relation(fields: [paciente_id], references: [id])
+}
+
+model AgendaSessao {
+  id                    String    @id @default(uuid())
+  data_hora             DateTime
+  valor_sessao          Float
+  status_pagamento      String
+  status_lancamento_gov String
+  observacoes_clinicas  String?
+  paciente_id           String
+  psicologo_id          String
+  paciente              Paciente  @relation(fields: [paciente_id], references: [id])
+  psicologo             Psicologo @relation(fields: [psicologo_id], references: [id])
+}
+
+model FluxoCaixa {
+  id         String    @id @default(uuid())
+  tipo       String
+  valor      Float
+  categoria  String
+  data       DateTime  @default(now())
+  deleted_at DateTime?
+}
