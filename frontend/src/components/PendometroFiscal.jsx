@@ -2,7 +2,7 @@ import React from 'react';
 
 export default function PendometroFiscal({ sessoes, onClick }) {
   // Lógica de contagem: Pago && Pendente Gov
-  const pendentes = sessoes.filter(s => s.status_pagamento === 'Pago' && s.status_lancamento_gov === 'Pendente');
+  const pendentes = sessoes.filter(s => s.status_pagamento === 'PAGA' && s.status_lancamento_gov === 'PENDENTE');
   const totalPendentes = pendentes.length;
   
   // Parâmetros do Círculo SVG

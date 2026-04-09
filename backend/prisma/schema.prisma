@@ -20,7 +20,7 @@ model Psicologo {
 model Paciente {
   id           String         @id @default(uuid())
   nome         String
-  cpf          String         @unique
+  cpf          String?
   telefone     String?
   status_ativo Boolean        @default(true)
   psicologo_id String
@@ -43,6 +43,7 @@ model AgendaSessao {
   valor_sessao          Float
   status_pagamento      String
   status_lancamento_gov String
+  data_transmissao      DateTime?
   observacoes_clinicas  String?
   paciente_id           String
   psicologo_id          String

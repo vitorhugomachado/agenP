@@ -94,6 +94,7 @@ function App() {
             pacientes={pacientes} 
             refreshData={fetchData}
             onPendometroClick={irParaFiscalComFiltro}
+            setActiveTab={setActiveTab}
           />
         )}
         {activeTab === 'agenda' && (

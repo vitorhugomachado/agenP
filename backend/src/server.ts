@@ -135,19 +135,24 @@ app.get('/api/sessoes', async (req, res) => {
             orderBy: { data_hora: 'asc' }
         });
 
-        const formatted = sessoes.map(s => ({
-            id: s.id,
-            data: s.data_hora.toISOString().split('T')[0],
-            hora: s.data_hora.toISOString().split('T')[1].substring(0, 5),
-            paciente: s.paciente.nome,
-            cpf: s.paciente.cpf,
-            telefone: s.paciente.telefone,
-            tipo: s.valor_sessao > 0 ? 'Particular' : 'Convênio',
-            valor: s.valor_sessao,
-            status_pagamento: s.status_pagamento,
-            status_lancamento_gov: s.status_lancamento_gov,
-            data_transmissao: s.data_transmissao ? s.data_transmissao.toISOString() : null
-        }));
+        const formatted = sessoes.map(s => {
+            const d = s.data_hora;
+            const pad = (n: number) => String(n).padStart(2, '0');
+            
+            return {
+                id: s.id,
+                data: `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`,
+                hora: `${pad(d.getHours())}:${pad(d.getMinutes())}`,
+                paciente: s.paciente.nome,
+                cpf: s.paciente.cpf,
+                telefone: s.paciente.telefone,
+                tipo: s.valor_sessao > 0 ? 'Particular' : 'Convênio',
+                valor: s.valor_sessao,
+                status_pagamento: s.status_pagamento,
+                status_lancamento_gov: s.status_lancamento_gov,
+                data_transmissao: s.data_transmissao ? s.data_transmissao.toISOString() : null
+            };
+        });
 
         res.json(formatted);
     } catch(e) {
@@ -157,12 +162,26 @@ app.get('/api/sessoes', async (req, res) => {
 });
 
 app.post('/api/sessoes', async (req, res) => {
-    const { data, hora, paciente_nome, cpf, telefone, valor } = req.body;
+    const { data, hora, paciente_nome, cpf, telefone, valor, status_pagamento } = req.body;
     try {
-        let pac = await prisma.paciente.findUnique({ where: { cpf } });
+        let pac = null;
+        
+        // 1. Tentar por CPF (se fornecido)
+        if (cpf && cpf.trim() !== "") {
+            pac = await prisma.paciente.findUnique({ where: { cpf } });
+        }
+        
+        // 2. Tentar por Nome (se não encontrado por CPF ou CPF não fornecido)
+        if (!pac && paciente_nome) {
+            pac = await prisma.paciente.findFirst({ 
+                where: { nome: { equals: paciente_nome, mode: 'insensitive' } } 
+            });
+        }
+
+        // 3. Criar novo se ainda não existir
         if (!pac) {
             pac = await prisma.paciente.create({
-                data: { nome: paciente_nome, cpf, telefone, psicologo_id: DEFAULT_PSI_ID }
+                data: { nome: paciente_nome, cpf: cpf || null, telefone, psicologo_id: DEFAULT_PSI_ID }
             });
         }
 
@@ -175,7 +194,7 @@ app.post('/api/sessoes', async (req, res) => {
             data: {
                 data_hora: dataHoraObj,
                 valor_sessao: Number(valor) || 0,
-                status_pagamento: 'PENDENTE',
+                status_pagamento: status_pagamento || 'PENDENTE',
                 status_lancamento_gov: 'PENDENTE',
                 paciente_id: pac.id,
                 psicologo_id: DEFAULT_PSI_ID

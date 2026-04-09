@@ -116,7 +116,6 @@ export default function AgendaInterativa({ sessoes, refreshSessoes, pacientes })
     e.preventDefault();
     const erros = [];
     if (!form.paciente?.trim()) erros.push("Nome");
-    if (!form.cpf?.trim()) erros.push("CPF");
     if (form.valor === "") erros.push("Valor");
     if (erros.length > 0) return alert(`Campos obrigatórios: ${erros.join(", ")}`);
 
@@ -126,9 +125,9 @@ export default function AgendaInterativa({ sessoes, refreshSessoes, pacientes })
            await api.put(`/sessoes/${form.id}`, { data: form.dataBase, hora: form.horaBase, valor: parseFloat(form.valor), status_pagamento: form.status_pagamento });
         } else {
            if (form.modo === 'Avulsa') {
-               await api.post('/sessoes', { data: form.dataBase, hora: form.horaBase, paciente_nome: form.paciente, cpf: form.cpf, telefone: form.telefone, valor: parseFloat(form.valor) });
+               await api.post('/sessoes', { data: form.dataBase, hora: form.horaBase, paciente_nome: form.paciente, cpf: form.cpf, telefone: form.telefone, valor: parseFloat(form.valor), status_pagamento: form.status_pagamento });
            } else {
-               const promessas = form.pacoteList.map((item, idx) => api.post('/sessoes', { data: item.data, hora: item.hora, paciente_nome: form.paciente + ` (${idx+1}/${form.qtdSessoes})`, cpf: form.cpf, telefone: form.telefone, valor: parseFloat(form.valor) }));
+               const promessas = form.pacoteList.map((item, idx) => api.post('/sessoes', { data: item.data, hora: item.hora, paciente_nome: form.paciente + ` (${idx+1}/${form.qtdSessoes})`, cpf: form.cpf, telefone: form.telefone, valor: parseFloat(form.valor), status_pagamento: form.status_pagamento }));
                await Promise.all(promessas);
            }
         }

@@ -9,16 +9,10 @@ import api from '../services/api';
 
 const HOJE = new Date().toISOString().split('T')[0];
 
-export default function Dashboard({ sessoes, pacientes, onPendometroClick, refreshData }) {
+export default function Dashboard({ sessoes, pacientes, onPendometroClick, refreshData, setActiveTab }) {
   const [filtroTempo, setFiltroTempo] = useState('30d');
   const [loadingId, setLoadingId] = useState(null);
 
-  const saudacao = useMemo(() => {
-    const hora = new Date().getHours();
-    if (hora < 12) return "Bom dia";
-    if (hora < 18) return "Boa tarde";
-    return "Boa noite";
-  }, []);
 
   const stats = useMemo(() => {
     let filtradas = [];
@@ -107,14 +101,17 @@ export default function Dashboard({ sessoes, pacientes, onPendometroClick, refre
       {/* HEADER PREMIUM */}
       <header style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-end', marginBottom:'2.5rem' }}>
          <div>
-            <div style={{ display:'flex', alignItems:'center', gap:'0.5rem', color:'var(--accent)', marginBottom:'0.5rem' }}>
-                <Sparkles size={16} />
-                <span style={{ fontSize:'0.75rem', fontWeight:800, textTransform:'uppercase', letterSpacing:'1px' }}>Dashboard Analítico</span>
-            </div>
-            <h1 className="gradient-text" style={{ fontSize: '2.4rem', fontWeight: 800, margin: '0', letterSpacing:'-1px' }}>
-                {saudacao}, Dr(a). Vitor
+            <h1 style={{ 
+                fontSize: '2.8rem', 
+                fontWeight: 900, 
+                margin: '0', 
+                letterSpacing:'-2px',
+                background: 'linear-gradient(135deg, var(--primary) 0%, #475569 100%)',
+                WebkitBackgroundClip: 'text',
+                WebkitTextFillColor: 'transparent'
+             }}>
+                Dr. Vitor
             </h1>
-            <p style={{ color:'var(--text-muted)', fontSize:'0.9rem', marginTop:'0.3rem' }}>Aqui está o panorama da sua clínica hoje.</p>
          </div>
 
          <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
@@ -139,63 +136,82 @@ export default function Dashboard({ sessoes, pacientes, onPendometroClick, refre
       <div className="bento-grid" style={{ gridTemplateColumns: '1fr 1fr 1fr 1fr', gap: '1.5rem', marginBottom:'2rem' }}>
           
           {/* KPI 1: RECEITA */}
-          <div className="glass-card" style={{ padding:'1.5rem' }}>
+          <div 
+            className="glass-card" 
+            onClick={() => setActiveTab('finance')} 
+            style={{ 
+              padding:'1.5rem', 
+              cursor: 'pointer',
+              background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.05) 0%, rgba(255, 255, 255, 0.7) 100%)',
+              borderBottom: '4px solid #10b981'
+            }}
+          >
               <div style={{ display:'flex', justifyContent:'space-between', marginBottom:'1.5rem' }}>
-                  <div style={{ width:40, height:40, borderRadius:12, background:'rgba(16, 185, 129, 0.1)', color:'#059669', display:'flex', alignItems:'center', justifyContent:'center' }}>
+                  <div style={{ width:40, height:40, borderRadius:12, background:'var(--grad-emerald)', color:'white', display:'flex', alignItems:'center', justifyContent:'center', boxShadow: '0 4px 12px rgba(16, 185, 129, 0.2)' }}>
                       <Wallet size={20} />
                   </div>
                   {renderSparkline(stats.sparkline, '#10B981')}
               </div>
-              <span style={{ fontSize:'0.7rem', color:'var(--text-muted)', fontWeight:800, textTransform:'uppercase' }}>Recebido Líquido</span>
-              <h2 className="stat-value" style={{ fontSize:'1.8rem', fontWeight:800, color:'var(--primary)', margin:'0.2rem 0' }}>
+              <span style={{ fontSize:'0.75rem', color:'var(--text-muted)', fontWeight:700, textTransform:'uppercase', letterSpacing: '0.5px' }}>Recebido Líquido</span>
+              <h2 className="stat-value" style={{ fontSize:'2rem', fontWeight:900, color:'var(--primary)', margin:'0.2rem 0' }}>
                   R$ {stats.recebido.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
               </h2>
-              <div style={{ display:'flex', alignItems:'center', gap:'0.3rem', color:'#059669', fontSize:'0.75rem', fontWeight:700 }}>
-                  <TrendingUp size={14} /> +8.4% <span style={{ color:'var(--text-muted)', fontWeight:500 }}>vs período anterior</span>
-              </div>
           </div>
 
           {/* KPI 2: PROJEÇÃO */}
-          <div className="glass-card" style={{ padding:'1.5rem' }}>
+          <div 
+            className="glass-card" 
+            onClick={() => setActiveTab('finance')} 
+            style={{ 
+              padding:'1.5rem', 
+              cursor: 'pointer',
+              background: 'linear-gradient(135deg, rgba(99, 102, 241, 0.05) 0%, rgba(255, 255, 255, 0.7) 100%)',
+              borderBottom: '4px solid #6366f1'
+            }}
+          >
               <div style={{ display:'flex', justifyContent:'space-between', marginBottom:'1.5rem' }}>
-                  <div style={{ width:40, height:40, borderRadius:12, background:'rgba(59, 130, 246, 0.1)', color:'#2563eb', display:'flex', alignItems:'center', justifyContent:'center' }}>
+                  <div style={{ width:40, height:40, borderRadius:12, background:'var(--grad-indigo)', color:'white', display:'flex', alignItems:'center', justifyContent:'center', boxShadow: '0 4px 12px rgba(99, 102, 241, 0.2)' }}>
                       <Target size={20} />
                   </div>
-                  {renderSparkline([5, 15, 8, 20, 12, 25, 18, 30, 22, 35, 28, 40], '#3b82f6')}
+                  {renderSparkline([5, 15, 8, 20, 12, 25, 18, 30, 22, 35, 28, 40], '#6366f1')}
               </div>
-              <span style={{ fontSize:'0.7rem', color:'var(--text-muted)', fontWeight:800, textTransform:'uppercase' }}>Projeção Mensal</span>
-              <h2 className="stat-value" style={{ fontSize:'1.8rem', fontWeight:800, color:'var(--primary)', margin:'0.2rem 0' }}>
+              <span style={{ fontSize:'0.75rem', color:'var(--text-muted)', fontWeight:700, textTransform:'uppercase', letterSpacing: '0.5px' }}>Projeção Mensal</span>
+              <h2 className="stat-value" style={{ fontSize:'2rem', fontWeight:900, color:'var(--primary)', margin:'0.2rem 0' }}>
                   R$ {stats.projetado.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
               </h2>
-              <div style={{ display:'flex', alignItems:'center', gap:'0.3rem', color:'#3b82f6', fontSize:'0.75rem', fontWeight:700 }}>
-                  <Zap size={14} /> Em evolução
-              </div>
           </div>
 
           {/* KPI 3: PACIENTES */}
-          <div className="glass-card" style={{ padding:'1.5rem' }}>
+          <div 
+            className="glass-card" 
+            onClick={() => setActiveTab('pacientes')} 
+            style={{ 
+              padding:'1.5rem', 
+              cursor: 'pointer',
+              background: 'linear-gradient(135deg, rgba(139, 92, 246, 0.05) 0%, rgba(255, 255, 255, 0.7) 100%)',
+              borderBottom: '4px solid #8b5cf6'
+            }}
+          >
               <div style={{ display:'flex', justifyContent:'space-between', marginBottom:'1.5rem' }}>
-                  <div style={{ width:40, height:40, borderRadius:12, background:'rgba(139, 92, 246, 0.1)', color:'#7c3aed', display:'flex', alignItems:'center', justifyContent:'center' }}>
+                  <div style={{ width:40, height:40, borderRadius:12, background:'var(--grad-violet)', color:'white', display:'flex', alignItems:'center', justifyContent:'center', boxShadow: '0 4px 12px rgba(139, 92, 246, 0.2)' }}>
                       <Users size={20} />
                   </div>
               </div>
-              <span style={{ fontSize:'0.7rem', color:'var(--text-muted)', fontWeight:800, textTransform:'uppercase' }}>Pacientes Ativos</span>
-              <h2 className="stat-value" style={{ fontSize:'1.8rem', fontWeight:800, color:'var(--primary)', margin:'0.2rem 0' }}>
+              <span style={{ fontSize:'0.75rem', color:'var(--text-muted)', fontWeight:700, textTransform:'uppercase', letterSpacing: '0.5px' }}>Pacientes Ativos</span>
+              <h2 className="stat-value" style={{ fontSize:'2rem', fontWeight:900, color:'var(--primary)', margin:'0.2rem 0' }}>
                   {pacientes.length}
               </h2>
-              <p style={{ fontSize:'0.75rem', color:'var(--text-muted)', fontWeight:500 }}>Base de dados atualizada</p>
           </div>
 
           {/* KPI 4: META */}
-          <div className="glass-card" style={{ padding:'1.5rem' }}>
+          <div className="glass-card" onClick={() => setActiveTab('finance')} style={{ padding:'1.5rem', cursor: 'pointer' }}>
               <div style={{ display:'flex', justifyContent:'space-between', marginBottom:'1rem' }}>
                   <span style={{ fontSize:'0.7rem', color:'var(--text-muted)', fontWeight:800, textTransform:'uppercase' }}>Meta do Mês</span>
                   <span style={{ color:'var(--accent)', fontWeight:800, fontSize:'0.85rem' }}>{stats.metaPerc}%</span>
               </div>
-              <div className="progress-track" style={{ height: '8px', marginBottom:'1rem', borderRadius:10 }}>
+              <div className="progress-track" style={{ height: '8px', marginBottom:'1.5rem', borderRadius:10 }}>
                   <div className="progress-fill" style={{ width: `${stats.metaPerc}%`, borderRadius:10 }}></div>
               </div>
-              <p style={{ fontSize:'0.75rem', color:'var(--text-muted)', fontWeight:500 }}>Faltam R$ {(20000 - stats.recebido).toLocaleString('pt-BR')} para o objetivo.</p>
           </div>
       </div>
 
@@ -220,31 +236,22 @@ export default function Dashboard({ sessoes, pacientes, onPendometroClick, refre
                               <div style={{ textAlign:'center', minWidth:60 }}>
                                   <span style={{ fontSize:'0.9rem', fontWeight:800, color:'var(--primary)' }}>{sessao.hora}</span>
                               </div>
-                              <div style={{ flex:1 }}>
+                              <div style={{ flex:1, cursor: 'pointer' }} onClick={() => setActiveTab('agenda')}>
                                   <strong style={{ display:'block', fontSize:'1rem', color:'var(--primary)', fontWeight:700 }}>{sessao.paciente}</strong>
                                   <span style={{ fontSize:'0.75rem', color:'var(--text-muted)', fontWeight:600 }}>{sessao.tipo}</span>
                               </div>
                               <div style={{ textAlign:'right' }}>
                                   <div style={{ fontSize:'0.9rem', fontWeight:800, color:'var(--primary)', marginBottom:'0.3rem' }}>R$ {Number(sessao.valor).toFixed(2)}</div>
-                                  {sessao.status_pagamento === 'PAGA' ? (
+                                  {sessao.status_pagamento === 'PAGA' && (
                                       <div style={{ display:'flex', alignItems:'center', gap:'0.3rem', color:'#059669', fontSize:'0.65rem', fontWeight:800, background:'#ecfdf5', padding:'0.2rem 0.5rem', borderRadius:6 }}>
                                           <CheckCircle size={12} /> PAGO
                                       </div>
-                                  ) : (
-                                      <button 
-                                        onClick={() => handleConfirmarPagamento(sessao.id)}
-                                        disabled={loadingId === sessao.id}
-                                        style={{ border:'none', background:'var(--accent)', color:'white', fontSize:'0.65rem', fontWeight:800, padding:'0.3rem 0.8rem', borderRadius:8, cursor:'pointer' }}
-                                      >
-                                          CONFERIR
-                                      </button>
                                   )}
                               </div>
                           </div>
                       )) : (
                           <div style={{ textAlign:'center', padding:'4rem 0', color:'var(--text-muted)' }}>
-                              <Activity size={32} opacity="0.1" style={{ marginBottom:'1rem' }}/>
-                              <p style={{ fontSize:'0.85rem' }}>Tudo calmo por aqui hoje.</p>
+                              <p style={{ fontSize:'0.85rem' }}>Sem compromissos para hoje.</p>
                           </div>
                       )}
                   </div>
@@ -254,14 +261,6 @@ export default function Dashboard({ sessoes, pacientes, onPendometroClick, refre
           {/* COLUNA DIREITA: FISCAL & TOOLS */}
           <div style={{ display:'flex', flexDirection:'column', gap:'2rem' }}>
               <PendometroFiscal sessoes={sessoes} onClick={onPendometroClick} />
-
-              <div className="glass-card" style={{ padding:'1.5rem', background:'linear-gradient(135deg, #1e293b 0%, #0f172a 100%)', color:'white' }}>
-                  <h4 style={{ fontWeight:800, marginBottom:'0.5rem' }}>Insights Clínicos</h4>
-                  <p style={{ fontSize:'0.8rem', opacity:0.7, marginBottom:'1.5rem' }}>Seu faturamento cresceu 12% este mês. Considere abrir novos horários na terça-feira.</p>
-                  <button className="primary-btn" style={{ width:'100%', background:'var(--accent)', color:'white', border:'none', padding:'0.8rem', fontSize:'0.8rem' }}>
-                      Ver Relatório Completo
-                  </button>
-              </div>
           </div>
 
       </div>
